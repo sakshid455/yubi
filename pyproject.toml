@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bondengine"
+version = "0.1.0"
+description = "High-Precision Bond Pricing Engine"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy==2.5.1",
+    "pydantic==2.12.3",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra -q -p no:anyio"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "bench"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
