@@ -23,3 +23,10 @@ Mistakes, corrections, and root-cause analyses are appended chronologically belo
 - **How it was diagnosed:** `pytest` reported the 1-ULP mismatch on `macaulay_duration`, and `ruff check` reported `E501` at `risk.py:112`.
 - **How it was fixed:** Short-circuited `macaulay = times_years[0]` when `len(times_years) == 1` (analytically exact for any single-cashflow bond) and wrapped the generator expression within 100 characters.
 
+## 2026-12-03 — Curve Bootstrap Polish Iterations & Ruff E501 (`curve.py`)
+
+- **What went wrong:** `test_curve_reprices_its_own_input_par_instruments` failed at the 10Y tenor with repriced error `3.18e-8` (above the `1e-8` threshold), and `ruff` flagged 2 `E501` line-length errors in `src/bondengine/curve.py`.
+- **Why:** The Gauss-Seidel polish loop in `bootstrap_curve` was capped at 6 iterations, which left `~3e-8` residual coupling on long tenors (10Y–30Y) under global cubic-spline interpolation.
+- **How it was diagnosed:** `pytest tests/test_curve.py` reported `Tenor 10.0 repriced to 1.0000000317736166`, and `ruff check` flagged lines 339 and 468.
+- **How it was fixed:** Increased the Gauss-Seidel iteration cap from 6 to 25 (with early exit at `max_delta < 1e-13`) and wrapped the two long lines within 100 characters.
+
