@@ -9,3 +9,10 @@ Mistakes, corrections, and root-cause analyses are appended chronologically belo
 - **How it was diagnosed:** Running `python -m ruff check src tests` immediately flagged lines 21, 35, 76, 97, 103–104, and 124.
 - **How it was fixed:** Wrapped the long docstrings and `ValueError` strings across lines within 100 characters and combined the nested `if` condition using `and`, then re-ran `ruff check src tests` to confirm 0 errors.
 
+## 2026-12-03 — Default Calendar Mismatch (`TARGET` vs `WEEKEND_ONLY`)
+
+- **What went wrong:** All 9 tests in `tests/test_cashflows.py` failed with `CalendarError: Unknown calendar 'TARGET'`, and `ruff` flagged 1 `E501` line-length error in `src/bondengine/schedule.py`.
+- **Why:** In Step 1, `TermSheet.calendar` defaulted to `"TARGET"`, whereas Step 2 registered `"WEEKEND_ONLY"` and `"IN_SAMPLE"` in `calendars.py`.
+- **How it was diagnosed:** Running `pytest` on `tests/test_cashflows.py` immediately raised `CalendarError` inside `adjust_date` -> `get_calendar("TARGET")`.
+- **How it was fixed:** Changed `TermSheet.calendar` default in `src/bondengine/models.py` to `"WEEKEND_ONLY"`, wrapped the long signature in `src/bondengine/schedule.py`, and re-ran `pytest` and `ruff`.
+

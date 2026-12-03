@@ -61,7 +61,7 @@ class TermSheet(BaseModel):
     frequency: int
     day_count: str = Field(min_length=1)
     business_day_convention: str = Field(default="FOLLOWING", min_length=1)
-    calendar: str = Field(default="TARGET", min_length=1)
+    calendar: str = Field(default="WEEKEND_ONLY", min_length=1)
     settlement_days: int = Field(default=2, ge=0)
     redemption_pct: Decimal = Field(default=Decimal("100"), gt=Decimal("0"))
     end_of_month: bool = False
