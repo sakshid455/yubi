@@ -16,3 +16,10 @@ Mistakes, corrections, and root-cause analyses are appended chronologically belo
 - **How it was diagnosed:** Running `pytest` on `tests/test_cashflows.py` immediately raised `CalendarError` inside `adjust_date` -> `get_calendar("TARGET")`.
 - **How it was fixed:** Changed `TermSheet.calendar` default in `src/bondengine/models.py` to `"WEEKEND_ONLY"`, wrapped the long signature in `src/bondengine/schedule.py`, and re-ran `pytest` and `ruff`.
 
+## 2026-12-03 — Single-Cashflow Macaulay Duration ULP & Ruff E501 (`risk.py`)
+
+- **What went wrong:** `test_zero_coupon_macaulay_duration_equals_time_to_maturity` failed with `Decimal('4.999999999999999999999999999') != Decimal('5')`, and `ruff` flagged 1 `E501` line-length error in `src/bondengine/risk.py`.
+- **Why:** Computing `(t * PV) / PV` in 28-digit `Decimal` arithmetic introduced a 1-ULP rounding difference when `PV` was a non-terminating decimal, and line 112 exceeded 100 characters.
+- **How it was diagnosed:** `pytest` reported the 1-ULP mismatch on `macaulay_duration`, and `ruff check` reported `E501` at `risk.py:112`.
+- **How it was fixed:** Short-circuited `macaulay = times_years[0]` when `len(times_years) == 1` (analytically exact for any single-cashflow bond) and wrapped the generator expression within 100 characters.
+
