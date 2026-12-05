@@ -22,8 +22,52 @@ jobs:
       - name: Install pinned dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt -r requirements-dev.txt
+          pip install --no-deps -r requirements-dev.txt
           pip install --no-deps -e .
+
+      - name: Verify pip freeze matches pinned lockfile
+        run: |
+          python - <<'EOF'
+          import re
+          import subprocess
+          from pathlib import Path
+
+          def load_lock(path: Path) -> dict[str, str]:
+              pkgs: dict[str, str] = {}
+              for raw in path.read_text(encoding="utf-8").splitlines():
+                  line = raw.strip()
+                  if not line or line.startswith("#"):
+                      continue
+                  if line.startswith("-r "):
+                      pkgs.update(load_lock(path.parent / line[3:].strip()))
+                      continue
+                  if "==" not in line:
+                      raise SystemExit(f"Unpinned requirement in {path}: {line}")
+                  name, ver = line.split("==", 1)
+                  pkgs[re.sub(r"[-_.]+", "-", name).lower()] = ver
+              return pkgs
+
+          locked = load_lock(Path("requirements-dev.txt"))
+          frozen_raw = subprocess.check_output(["pip", "freeze"], text=True).splitlines()
+          frozen: dict[str, str] = {}
+          for raw in frozen_raw:
+              line = raw.strip()
+              if not line or line.startswith("-e ") or line.startswith("bondengine @"):
+                  continue
+              if "==" not in line:
+                  raise SystemExit(f"Unpinned package in pip freeze: {line}")
+              name, ver = line.split("==", 1)
+              norm = re.sub(r"[-_.]+", "-", name).lower()
+              if norm == "bondengine":
+                  continue
+              frozen[norm] = ver
+
+          if frozen != locked:
+              missing = {k: locked[k] for k in locked if frozen.get(k) != locked[k]}
+              extra = {k: frozen[k] for k in frozen if k not in locked}
+              raise SystemExit(f"pip freeze mismatch! missing/diff={missing}, extra={extra}")
+          print(f"Verified {len(frozen)} pinned packages match lockfile.")
+          EOF
 
       - name: Lint with ruff
         run: make lint
@@ -33,6 +77,15 @@ jobs:
 
       - name: Run full parity tests with pytest (50k parity)
         run: make test-full
+
+      - name: Run Linux benchmark (N=5000)
+        run: PYTHONPATH=src python -m bench --n 5000 --output bench/results.json
+
+      - name: Upload benchmark results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-results-linux
+          path: bench/results.json
 
       - name: Build and run Docker image offline
         run: |

@@ -1,2 +1,7 @@
+# Fully pinned runtime lockfile for Linux (Python 3.12)
+annotated-types==0.8.0
 numpy==2.5.1
 pydantic==2.12.3
+pydantic_core==2.41.4
+typing-inspection==0.4.5
+typing_extensions==4.16.0
