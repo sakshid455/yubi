@@ -30,3 +30,23 @@ Mistakes, corrections, and root-cause analyses are appended chronologically belo
 - **How it was diagnosed:** `pytest tests/test_curve.py` reported `Tenor 10.0 repriced to 1.0000000317736166`, and `ruff check` flagged lines 339 and 468.
 - **How it was fixed:** Increased the Gauss-Seidel iteration cap from 6 to 25 (with early exit at `max_delta < 1e-13`) and wrapped the two long lines within 100 characters.
 
+## 2026-12-03 — Benchmark Module Invocation Without `PYTHONPATH=src` (`bench/__main__.py`)
+
+- **What went wrong:** Running `.venv\Scripts\python.exe -m bench` directly exited with code 1 (`ModuleNotFoundError: No module named 'bondengine'`).
+- **Why:** `bondengine` is laid out under `src/` without an editable install in `.venv`, and `bench/__main__.py` and `bench/benchmark.py` relied on `PYTHONPATH=src` being set externally (as in `Makefile`).
+- **How it was diagnosed:** The first benchmark command failed immediately on `from bondengine.batch import ...` in `bench/benchmark.py`.
+- **How it was fixed:** Added a `sys.path` fallback in `bench/__main__.py` and `bench/benchmark.py` to prepend `<repo>/src` when not already present, so `python -m bench` and `python bench/benchmark.py` work both with and without `PYTHONPATH=src`.
+
+## 2026-12-03 — Unconverged Newton Step & Boundary Stalling (`batch.py`)
+
+- **What went wrong:** In `yield_batch_precomputed`, a step-size check (`abs(y_next - y_rem) <= tol`) could mark a bond as converged even when `y_next` was clamped near the domain boundary on an unreachable/impossible price, and any remaining unconverged bonds returned the last iterate instead of `NaN`.
+- **Why:** Boundary clamping shrank `|y_next - y_rem|` below `tol` without verifying `|f(y)| <= tol`, and the post-loop cleanup did not mask unconverged entries with `np.nan`.
+- **How it was diagnosed:** Code review of `yield_batch_precomputed` for impossible-price handling.
+- **How it was fixed:** Removed the unverified step-size early exit so convergence requires `|f(y)| <= tol`, set `yields[unconv_idx] = np.nan` for any bond that fails to converge, added optional `fallback_to_reference` in `yield_batch`, and added `test_yield_batch_unconverged_impossible_price_returns_nan`.
+
+## 2026-12-03 — `numba==0.61.0` Dependency Conflict with Pinned `numpy==2.5.1` (`batch.py`, `pyproject.toml`)
+
+- **What was assumed:** Optional `numba==0.61.0` acceleration could be installed in the development environment alongside the project's pinned `numpy==2.5.1` on Python 3.13.
+- **How it was detected:** Running `pip install numba==0.61.0` in `.venv` resolved `numpy<2.2,>=1.24` (a hard requirement of `numba==0.61.0`) and uninstalled `numpy==2.5.1`, replacing it with `numpy==2.1.3`.
+- **How it was fixed:** Uninstalled `numba` and `llvmlite`, restored `numpy==2.5.1`, and removed the unused Numba code paths from `src/bondengine/batch.py` and `pyproject.toml` so the codebase remains strictly compatible with the pinned `numpy==2.5.1` environment.
+

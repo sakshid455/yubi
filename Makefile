@@ -1,13 +1,16 @@
 PYTHON ?= python
 PYTHONPATH := src
 
-.PHONY: run test bench lint docker
+.PHONY: run test test-full bench lint docker
 
 run:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m bondengine
 
 test:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m pytest
+
+test-full:
+	PYTHONPATH=$(PYTHONPATH) BONDENGINE_PARITY_N=50000 BONDENGINE_YIELD_ROUND_TRIP_N=10000 $(PYTHON) -m pytest
 
 bench:
 	PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m bench

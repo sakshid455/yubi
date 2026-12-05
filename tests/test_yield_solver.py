@@ -1,5 +1,6 @@
 """Unit, edge-case, and 10,000-bond round-trip tests for ``bondengine.yield_solver``."""
 
+import os
 import random
 from datetime import date, timedelta
 from decimal import Decimal
@@ -42,7 +43,8 @@ def test_round_trip_10000_seeded_random_bonds() -> None:
     ]
     max_price_err = Decimal("0")
 
-    for idx in range(10_000):
+    n = int(os.environ.get("BONDENGINE_YIELD_ROUND_TRIP_N", "500"))
+    for idx in range(n):
         freq = rng.choice(frequencies)
         dc = rng.choice(day_counts)
         years = rng.randint(1, 12)

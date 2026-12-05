@@ -23,12 +23,16 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt -r requirements-dev.txt
+          pip install --no-deps -e .
 
       - name: Lint with ruff
         run: make lint
 
-      - name: Run tests with pytest
+      - name: Run fast tests with pytest (5k parity)
         run: make test
+
+      - name: Run full parity tests with pytest (50k parity)
+        run: make test-full
 
       - name: Build and run Docker image offline
         run: |
