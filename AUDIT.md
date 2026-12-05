@@ -68,3 +68,10 @@ Mistakes, corrections, and root-cause analyses are appended chronologically belo
 - **How it was diagnosed:** Auditing `MAX_ABS_YIELD` against `_bracket_root` in `src/bondengine/yield_solver.py`.
 - **How it was fixed:** Imported `MAX_ABS_YIELD` in `src/bondengine/yield_solver.py`, clamped `_bracket_root` to `MAX_ABS_YIELD`, raised `SolverError("Unable to bracket yield within [-100, 100] for target dirty price ...")` when no sign change exists within the limit, and added `test_extreme_low_price_exceeding_max_abs_yield_raises_solver_error` in `tests/test_adversarial.py`.
 
+## 2026-12-05 — Leftover `+ timedelta(days=1)` Mutation in `_step_from_anchor` (`schedule.py`)
+
+- **What went wrong:** CI (`test-and-docker` on `ubuntu-latest`, Python 3.12) and local `pytest` failed with 16 failures across `test_schedule.py`, `test_cashflows.py`, `test_pricer.py`, `test_properties.py`, `test_batch.py`, `test_golden.py`, and `test_adversarial.py`.
+- **Why:** `src/bondengine/schedule.py` still contained `+ timedelta(days=1)` inside `_step_from_anchor` (a leftover from the stronger mutation check), shifting every generated interior coupon date by 1 day and creating a 1-day extra stub period at the start of schedules.
+- **How it was diagnosed:** The CI log showed `accrual_end=date(2024, 1, 16)` instead of `2024-07-15` and `len(flows) == 5` instead of `4`; inspecting `src/bondengine/schedule.py` lines 61–70 confirmed `+ timedelta(days=1)` was present, and running `pytest` locally reproduced the exact 16 failures.
+- **How it was fixed:** Removed `+ timedelta(days=1)` from `_step_from_anchor` and the unused `timedelta` import in `src/bondengine/schedule.py`, then re-ran `ruff` and `pytest` to confirm all 142 tests pass.
+
