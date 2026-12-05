@@ -325,10 +325,16 @@ def prepare_batch(
 def _coerce_yields(yields: Sequence[float] | FloatArray | float, n: int) -> FloatArray:
     arr = np.asarray(yields, dtype=np.float64)
     if arr.ndim == 0:
-        return np.full(n, float(arr), dtype=np.float64)
-    if arr.shape != (n,):
+        out = np.full(n, float(arr), dtype=np.float64)
+    elif arr.shape == (n,):
+        out = arr
+    else:
         raise ValueError(f"Expected yields of shape ({n},), got {arr.shape}")
-    return arr
+    if not np.all(np.isfinite(out)):
+        raise InvalidTermSheet("All yields must be finite")
+    if np.any(np.abs(out) > 100.0):
+        raise InvalidTermSheet("Yield magnitude exceeds maximum supported bound (100.0)")
+    return out
 
 
 def _discount_factors(
@@ -493,8 +499,8 @@ def yield_batch_precomputed(
         )
     if prices.shape != (n,):
         raise ValueError(f"Expected clean_prices of shape ({n},), got {prices.shape}")
-    if np.any(prices <= 0.0):
-        raise SolverError("All clean_prices must be strictly positive")
+    if not np.all(np.isfinite(prices)) or np.any(prices <= 0.0):
+        raise SolverError("All clean_prices must be finite and strictly positive")
 
     target_dirty = prices + batch.accrued
     if np.any(target_dirty <= 0.0):

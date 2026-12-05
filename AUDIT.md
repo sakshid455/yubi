@@ -50,3 +50,21 @@ Mistakes, corrections, and root-cause analyses are appended chronologically belo
 - **How it was detected:** Running `pip install numba==0.61.0` in `.venv` resolved `numpy<2.2,>=1.24` (a hard requirement of `numba==0.61.0`) and uninstalled `numpy==2.5.1`, replacing it with `numpy==2.1.3`.
 - **How it was fixed:** Uninstalled `numba` and `llvmlite`, restored `numpy==2.5.1`, and removed the unused Numba code paths from `src/bondengine/batch.py` and `pyproject.toml` so the codebase remains strictly compatible with the pinned `numpy==2.5.1` environment.
 
+## 2026-12-05 — Adversarial Non-Finite & Extreme Input Handling (`models.py`, `pricer.py`, `yield_solver.py`, `batch.py`)
+
+- **What went wrong:** Adversarial testing exposed multiple missing input-domain guards:
+  1. `price_from_yield` accepted `Decimal("NaN")` (raising bare `decimal.InvalidOperation` under periodic/annual or returning `NaN` under continuous compounding), `Decimal("Infinity")` (returning `0.000`), `Decimal("-Infinity")` under continuous compounding (returning `Infinity`), and absurd yields like `Decimal("1e6")` without raising `BondEngineError`.
+  2. `yield_from_price` raised bare `decimal.InvalidOperation` on `Decimal("NaN")` clean price instead of `SolverError`.
+  3. `price_batch` returned `nan` / `0.0` / `inf` on `NaN`/`inf` or `1e6` yields instead of raising `InvalidTermSheet`, and `yield_batch_precomputed` returned `nan` on `NaN`/`inf` prices instead of raising `SolverError`.
+  4. `TermSheet.face_value` had no upper bound, allowing `Decimal("1e309")` to overflow `float64` to `inf` in `prepare_batch`.
+- **Why:** `Decimal` finiteness (`is_finite()`), `np.isfinite()`, yield magnitude bounds (`MAX_ABS_YIELD = 100`), and `face_value` upper bounds (`<= 1e18`) were not validated at the public entry points.
+- **How it was diagnosed:** Running `tests/test_adversarial.py` against `price_from_yield`, `yield_from_price`, `price_batch`, `yield_batch`, and `TermSheet.from_dict`.
+- **How it was fixed:** Added `is_finite()` and `MAX_ABS_YIELD = Decimal("100")` checks in `src/bondengine/pricer.py`, `is_finite()` check on `clean_price` in `src/bondengine/yield_solver.py`, `np.isfinite` and `abs <= 100.0` yield checks plus `np.isfinite` price check in `src/bondengine/batch.py`, and `le=Decimal("1e18")` on `TermSheet.face_value` in `src/bondengine/models.py`. Added regression coverage in `tests/test_adversarial.py`.
+
+## 2026-12-05 — Solver Bracket Limit Misaligned with Pricer (`yield_solver.py`)
+
+- **What went wrong:** `_bracket_root` in `src/bondengine/yield_solver.py` searched up to `hi = Decimal("1000")`, whereas `price_from_yield` enforced `MAX_ABS_YIELD = Decimal("100")`. For an extreme low price (e.g., `0.0001` on a 1Y bond), `yield_from_price` could search above `100` and return a yield that `price_from_yield` rejects.
+- **Why:** `_bracket_root` used a hardcoded `Decimal("1000")` cap instead of importing `MAX_ABS_YIELD`.
+- **How it was diagnosed:** Auditing `MAX_ABS_YIELD` against `_bracket_root` in `src/bondengine/yield_solver.py`.
+- **How it was fixed:** Imported `MAX_ABS_YIELD` in `src/bondengine/yield_solver.py`, clamped `_bracket_root` to `MAX_ABS_YIELD`, raised `SolverError("Unable to bracket yield within [-100, 100] for target dirty price ...")` when no sign change exists within the limit, and added `test_extreme_low_price_exceeding_max_abs_yield_raises_solver_error` in `tests/test_adversarial.py`.
+

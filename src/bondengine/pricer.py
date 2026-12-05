@@ -15,6 +15,7 @@ from bondengine.rounding import working_context
 from bondengine.schedule import SchedulePeriod, generate_schedule
 
 VALID_COMPOUNDING = frozenset({"periodic", "annual", "continuous"})
+MAX_ABS_YIELD = Decimal("100")
 
 
 @dataclass(frozen=True)
@@ -204,6 +205,12 @@ def price_from_yield(
         )
 
     y_dec = Decimal(yield_)
+    if not y_dec.is_finite():
+        raise InvalidTermSheet(f"yield_ must be finite, got {yield_}")
+    if abs(y_dec) > MAX_ABS_YIELD:
+        raise InvalidTermSheet(
+            f"yield_ ({y_dec}) exceeds maximum supported magnitude ({MAX_ABS_YIELD})"
+        )
 
     with working_context():
         schedule = generate_schedule(termsheet)

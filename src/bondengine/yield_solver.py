@@ -12,6 +12,7 @@ from bondengine.daycount import get_daycount
 from bondengine.errors import InvalidTermSheet, SolverError
 from bondengine.models import TermSheet
 from bondengine.pricer import (
+    MAX_ABS_YIELD,
     VALID_COMPOUNDING,
     _accrued_and_ex_coupon,
     _find_current_period,
@@ -61,8 +62,10 @@ def _prepare_bond(
             f"settlement_date ({settlement_date}) must be strictly before maturity_date "
             f"({termsheet.maturity_date})"
         )
-    if clean_price <= Decimal("0"):
-        raise SolverError(f"clean_price must be strictly positive, got {clean_price}")
+    if not clean_price.is_finite() or clean_price <= Decimal("0"):
+        raise SolverError(
+            f"clean_price must be finite and strictly positive, got {clean_price}"
+        )
 
     comp = compounding.strip().lower()
     if comp not in VALID_COMPOUNDING:
@@ -218,17 +221,16 @@ def _bracket_root(prep: _PreparedBond, guess: Decimal) -> tuple[Decimal, Decimal
     f_hi, _ = _eval_price_and_deriv(prep, hi)
     step = Decimal("0.5")
     for _ in range(40):
-        if f_hi <= Decimal("0"):
+        if f_hi <= Decimal("0") or hi >= MAX_ABS_YIELD:
             break
-        hi += step
+        hi = min(hi + step, MAX_ABS_YIELD)
         step *= Decimal("2")
-        if hi > Decimal("1000"):
-            break
         f_hi, _ = _eval_price_and_deriv(prep, hi)
 
     if f_lo < Decimal("0") or f_hi > Decimal("0"):
         raise SolverError(
-            f"Unable to bracket yield for target dirty price {prep.target_dirty}"
+            f"Unable to bracket yield within [-{MAX_ABS_YIELD}, {MAX_ABS_YIELD}] "
+            f"for target dirty price {prep.target_dirty}"
         )
 
     return lo, hi, f_lo, f_hi

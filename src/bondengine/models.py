@@ -54,7 +54,7 @@ class TermSheet(BaseModel):
 
     isin: str | None = None
     name: str | None = None
-    face_value: Decimal = Field(gt=Decimal("0"))
+    face_value: Decimal = Field(gt=Decimal("0"), le=Decimal("1e18"))
     issue_date: date
     maturity_date: date
     coupon_rate: Decimal = Field(ge=Decimal("0"))

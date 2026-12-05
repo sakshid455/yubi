@@ -1,0 +1,355 @@
+{
+  "settlement_date": "2026-06-15",
+  "bonds": [
+    {
+      "yield": "0.0525",
+      "termsheet": {
+        "isin": "PORT001",
+        "name": "US Treasury Style 5Y Semi 30/360",
+        "face_value": "1000",
+        "issue_date": "2024-01-15",
+        "maturity_date": "2029-01-15",
+        "coupon_rate": "0.045",
+        "frequency": 2,
+        "day_count": "30/360 US",
+        "business_day_convention": "FOLLOWING",
+        "calendar": "WEEKEND_ONLY"
+      }
+    },
+    {
+      "yield": "0.0480",
+      "termsheet": {
+        "isin": "PORT002",
+        "name": "Eurobond 7Y Annual 30E/360",
+        "face_value": "1000",
+        "issue_date": "2023-03-20",
+        "maturity_date": "2030-03-20",
+        "coupon_rate": "0.050",
+        "frequency": 1,
+        "day_count": "30E/360",
+        "business_day_convention": "MODIFIED_FOLLOWING",
+        "calendar": "WEEKEND_ONLY"
+      }
+    },
+    {
+      "yield": "0.0610",
+      "termsheet": {
+        "isin": "PORT003",
+        "name": "Quarterly Corp 6Y 30E/360 ISDA",
+        "face_value": "10000",
+        "issue_date": "2024-04-01",
+        "maturity_date": "2030-04-01",
+        "coupon_rate": "0.0575",
+        "frequency": 4,
+        "day_count": "30E/360 ISDA",
+        "business_day_convention": "FOLLOWING",
+        "calendar": "IN_SAMPLE"
+      }
+    },
+    {
+      "yield": "0.0550",
+      "termsheet": {
+        "isin": "PORT004",
+        "name": "Monthly ABS Style 4Y ACT/360",
+        "face_value": "5000",
+        "issue_date": "2025-02-01",
+        "maturity_date": "2029-02-01",
+        "coupon_rate": "0.060",
+        "frequency": 12,
+        "day_count": "ACT/360",
+        "business_day_convention": "MODIFIED_FOLLOWING",
+        "calendar": "WEEKEND_ONLY"
+      }
+    },
+    {
+      "yield": "0.0715",
+      "termsheet": {
+        "isin": "PORT005",
+        "name": "India G-Sec Style 10Y ACT/365F",
+        "face_value": "100",
+        "issue_date": "2022-08-15",
+        "maturity_date": "2032-08-15",
+        "coupon_rate": "0.0725",
+        "frequency": 2,
+        "day_count": "ACT/365F",
+        "business_day_convention": "FOLLOWING",
+        "calendar": "IN_SAMPLE"
+      }
+    },
+    {
+      "yield": "0.0440",
+      "termsheet": {
+        "isin": "PORT006",
+        "name": "Sovereign 8Y ACT/ACT ISDA",
+        "face_value": "1000",
+        "issue_date": "2023-11-10",
+        "maturity_date": "2031-11-10",
+        "coupon_rate": "0.0425",
+        "frequency": 2,
+        "day_count": "ACT/ACT ISDA",
+        "business_day_convention": "PRECEDING",
+        "calendar": "WEEKEND_ONLY"
+      }
+    },
+    {
+      "yield": "0.0495",
+      "termsheet": {
+        "isin": "PORT007",
+        "name": "ICMA Gilt 12Y ACT/ACT ICMA",
+        "face_value": "100",
+        "issue_date": "2021-07-22",
+        "maturity_date": "2033-07-22",
+        "coupon_rate": "0.0475",
+        "frequency": 2,
+        "day_count": "ACT/ACT ICMA",
+        "business_day_convention": "UNADJUSTED",
+        "calendar": "WEEKEND_ONLY"
+      }
+    },
+    {
+      "yield": "0.0580",
+      "termsheet": {
+        "isin": "PORT008",
+        "name": "Zero Coupon 5Y ACT/365F",
+        "face_value": "1000",
+        "issue_date": "2024-01-01",
+        "maturity_date": "2029-01-01",
+        "coupon_rate": "0",
+        "frequency": 0,
+        "day_count": "ACT/365F",
+        "business_day_convention": "FOLLOWING",
+        "calendar": "WEEKEND_ONLY"
+      }
+    },
+    {
+      "yield": "0.0625",
+      "termsheet": {
+        "isin": "PORT009",
+        "name": "Zero Coupon 10Y ACT/ACT ISDA",
+        "face_value": "10000",
+        "issue_date": "2022-05-01",
+        "maturity_date": "2032-05-01",
+        "coupon_rate": "0",
+        "frequency": 0,
+        "day_count": "ACT/ACT ISDA",
+        "business_day_convention": "UNADJUSTED",
+        "calendar": "WEEKEND_ONLY"
+      }
+    },
+    {
+      "yield": "0.0500",
+      "termsheet": {
+        "isin": "PORT010",
+        "name": "Zero Coupon Short 2Y 30/360",
+        "face_value": "100",
+        "issue_date": "2025-10-15",
+        "maturity_date": "2027-10-15",
+        "coupon_rate": "0",
+        "frequency": 0,
+        "day_count": "30/360 US",
+        "business_day_convention": "FOLLOWING",
+        "calendar": "WEEKEND_ONLY"
+      }
+    },
+    {
+      "yield": "0.0640",
+      "termsheet": {
+        "isin": "PORT011",
+        "name": "Amortizing 5Y Semi",
+        "face_value": "1000",
+        "issue_date": "2024-06-15",
+        "maturity_date": "2029-06-15",
+        "coupon_rate": "0.065",
+        "frequency": 2,
+        "day_count": "30/360 US",
+        "amortization": [
+          {"payment_date": "2026-06-15", "principal_pct": "25"},
+          {"payment_date": "2027-06-15", "principal_pct": "25"},
+          {"payment_date": "2028-06-15", "principal_pct": "25"}
+        ]
+      }
+    },
+    {
+      "yield": "0.0690",
+      "termsheet": {
+        "isin": "PORT012",
+        "name": "Amortizing 6Y Quarterly ACT/365F",
+        "face_value": "5000",
+        "issue_date": "2023-09-30",
+        "maturity_date": "2029-09-30",
+        "coupon_rate": "0.070",
+        "frequency": 4,
+        "day_count": "ACT/365F",
+        "end_of_month": true,
+        "amortization": [
+          {"payment_date": "2026-09-30", "principal_pct": "20"},
+          {"payment_date": "2028-09-30", "principal_pct": "30"}
+        ]
+      }
+    },
+    {
+      "yield": "0.0585",
+      "termsheet": {
+        "isin": "PORT013",
+        "name": "Step-Up 6Y Semi",
+        "face_value": "1000",
+        "issue_date": "2024-01-15",
+        "maturity_date": "2030-01-15",
+        "coupon_rate": "0.040",
+        "frequency": 2,
+        "day_count": "30/360 US",
+        "step_up": [
+          {"effective_date": "2026-01-15", "coupon_rate": "0.055"},
+          {"effective_date": "2028-01-15", "coupon_rate": "0.075"}
+        ]
+      }
+    },
+    {
+      "yield": "0.0615",
+      "termsheet": {
+        "isin": "PORT014",
+        "name": "Step-Up Annual 30E/360",
+        "face_value": "2000",
+        "issue_date": "2023-05-01",
+        "maturity_date": "2029-05-01",
+        "coupon_rate": "0.045",
+        "frequency": 1,
+        "day_count": "30E/360",
+        "step_up": [
+          {"effective_date": "2026-05-01", "coupon_rate": "0.065"}
+        ]
+      }
+    },
+    {
+      "yield": "0.0535",
+      "termsheet": {
+        "isin": "PORT015",
+        "name": "Short First Stub Semi ACT/ACT ICMA",
+        "face_value": "1000",
+        "issue_date": "2025-03-01",
+        "maturity_date": "2030-06-15",
+        "coupon_rate": "0.0525",
+        "frequency": 2,
+        "day_count": "ACT/ACT ICMA",
+        "first_coupon_date": "2025-06-15"
+      }
+    },
+    {
+      "yield": "0.0560",
+      "termsheet": {
+        "isin": "PORT016",
+        "name": "Long First Stub Semi 30/360 US",
+        "face_value": "1000",
+        "issue_date": "2024-10-01",
+        "maturity_date": "2030-06-15",
+        "coupon_rate": "0.055",
+        "frequency": 2,
+        "day_count": "30/360 US",
+        "first_coupon_date": "2025-06-15"
+      }
+    },
+    {
+      "yield": "0.0470",
+      "termsheet": {
+        "isin": "PORT017",
+        "name": "EOM Bond Feb 29 Leap Year",
+        "face_value": "1000",
+        "issue_date": "2024-02-29",
+        "maturity_date": "2029-02-28",
+        "coupon_rate": "0.048",
+        "frequency": 2,
+        "day_count": "30/360 US",
+        "end_of_month": true
+      }
+    },
+    {
+      "yield": "0.0510",
+      "termsheet": {
+        "isin": "PORT018",
+        "name": "Ex-Coupon Gilt Style",
+        "face_value": "100",
+        "issue_date": "2023-06-18",
+        "maturity_date": "2028-06-18",
+        "coupon_rate": "0.050",
+        "frequency": 2,
+        "day_count": "ACT/ACT ICMA",
+        "ex_coupon_days": 5
+      }
+    },
+    {
+      "yield": "0.0660",
+      "termsheet": {
+        "isin": "PORT019",
+        "name": "Premium Redemption 102% Bond",
+        "face_value": "1000",
+        "issue_date": "2024-01-15",
+        "maturity_date": "2028-01-15",
+        "coupon_rate": "0.060",
+        "frequency": 2,
+        "day_count": "ACT/365F",
+        "redemption_pct": "102"
+      }
+    },
+    {
+      "yield": "0.0410",
+      "termsheet": {
+        "isin": "PORT020",
+        "name": "Final Period Simple Discounting Bond",
+        "face_value": "1000",
+        "issue_date": "2023-12-15",
+        "maturity_date": "2026-12-15",
+        "coupon_rate": "0.045",
+        "frequency": 2,
+        "day_count": "30/360 US"
+      }
+    },
+    {
+      "yield": "0.06",
+      "compounding": "periodic",
+      "termsheet": {
+        "isin": "BENCH_2Y_ANN_5",
+        "name": "Benchmark 2Y Annual 5% at 6%",
+        "face_value": "100",
+        "issue_date": "2026-06-15",
+        "maturity_date": "2028-06-15",
+        "coupon_rate": "0.05",
+        "frequency": 1,
+        "day_count": "30/360 US",
+        "business_day_convention": "UNADJUSTED",
+        "calendar": "WEEKEND_ONLY"
+      }
+    },
+    {
+      "yield": "0.05",
+      "compounding": "annual",
+      "termsheet": {
+        "isin": "BENCH_3Y_ZERO",
+        "name": "Benchmark 3Y Zero-Coupon at 5% Annual",
+        "face_value": "100",
+        "issue_date": "2026-06-15",
+        "maturity_date": "2029-06-15",
+        "coupon_rate": "0",
+        "frequency": 0,
+        "day_count": "30/360 US",
+        "business_day_convention": "UNADJUSTED",
+        "calendar": "WEEKEND_ONLY"
+      }
+    },
+    {
+      "yield": "0.08",
+      "compounding": "periodic",
+      "termsheet": {
+        "isin": "BENCH_2Y_SEMI_6",
+        "name": "Benchmark 2Y Semi-Annual 6% at 8%",
+        "face_value": "100",
+        "issue_date": "2026-06-15",
+        "maturity_date": "2028-06-15",
+        "coupon_rate": "0.06",
+        "frequency": 2,
+        "day_count": "30/360 US",
+        "business_day_convention": "UNADJUSTED",
+        "calendar": "WEEKEND_ONLY"
+      }
+    }
+  ]
+}

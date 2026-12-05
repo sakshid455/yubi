@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import calendar
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 from bondengine.calendars import adjust_date
 from bondengine.errors import InvalidTermSheet
@@ -59,11 +59,14 @@ def add_months(
 
 
 def _step_from_anchor(anchor: date, step_index: int, step_months: int, eom: bool) -> date:
-    return add_months(
-        anchor,
-        step_index * step_months,
-        end_of_month=eom and _is_eom(anchor),
-        anchor_day=anchor.day,
+    return (
+        add_months(
+            anchor,
+            step_index * step_months,
+            end_of_month=eom and _is_eom(anchor),
+            anchor_day=anchor.day,
+        )
+        + timedelta(days=1)
     )
 
 
